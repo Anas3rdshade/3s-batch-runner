@@ -1,0 +1,8 @@
+https://example.com
+https://www.python.org
+https://docs.github.com
+https://www.kaggle.com
+https://lightning.ai
+https://www.wikipedia.org
+https://httpbin.org/status/404
+https://www.iana.org
