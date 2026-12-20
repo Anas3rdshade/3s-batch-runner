@@ -1,0 +1,9 @@
+name: runner-specs
+on: [workflow_dispatch, push]
+jobs:
+  specs:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "CPU=$(nproc)"; free -g; df -h / | tail -1
+          test "$(nproc)" -ge 4   # self-check: public-repo runner should give 4 cores
