@@ -1,0 +1,29 @@
+name: offload
+run-name: offload ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      job: {required: true, description: "folder under jobs/"}
+      chunks: {required: true, default: "[0]", description: "JSON list of chunk ids"}
+      n: {required: true, default: "1", description: "total chunks"}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(inputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "jobs/${{ inputs.job }}"}
+      - name: run job
+        run: mkdir -p out && python jobs/${{ inputs.job }}/job.py
+        env:
+          OFFLOAD_IN: jobs/${{ inputs.job }}/in
+          OFFLOAD_OUT: out
+          CHUNK: ${{ matrix.chunk }}
+          CHUNKS: ${{ inputs.n }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "out-${{ matrix.chunk }}", path: out/, if-no-files-found: warn}
